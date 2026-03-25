@@ -1,0 +1,129 @@
+Comandos 8.1
+
+1) sudo dnf install docker -y
+
+2) sudo systemctl start Docker 
+
+3)sudo systemctl enable Docker
+
+4) docker pull nginx
+
+5) docker rm -f nginx-server 2>/dev/null
+
+6) mkdir -p /home/website
+
+7) nano /home/website/index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mi Página</title>
+</head>
+<body>
+    <h1>Hola, soy Robert Awaldy Reyes Maldonado</h1>
+    <p>Matrícula: (2025-0807)</p>
+</body>
+</html>
+
+
+8) docker run -d \
+--name nginx-server \
+-p 8888:80 \
+-v /home/website:/usr/share/nginx/html:Z \
+nginx
+
+
+
+
+
+
+comandos 8.2
+
+1)sudo docker pull portainer/portainer-ce:2.19.4
+
+2)Docker volumen créate portainer_data 
+
+3)sudo docker run -d \
+  -p 9443:9443 \
+  -p 9000:9000 \
+  --name portainer \
+  --restart=always \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v portainer_data:/data \
+  portainer/portainer-ce:2.19.4
+
+4)docker ps -a
+
+5)sudo firewall-cmd --add-port=9443/tcp --permanent
+sudo firewall-cmd --reload
+
+6)sudo setenforce 0
+
+
+comandos 8.3
+
+1) sudo dnf install -y dnf-plugins-core
+
+2) sudo curl -o /etc/yum.repos.d/docker-ce.repo \
+https://download.docker.com/linux/fedora/docker-ce.repo
+
+3) sudo dnf install -y docker-ce docker-ce-cli containerd.io
+
+4) sudo systemctl start Docker
+
+5) sudo systemctl enable Docker
+
+6) docker --versión
+
+7)sudo dnf install -y docker-compose
+
+8) docker-compose --version
+
+9) mkdir /wordpress-docker
+
+10) cd /wordpress-docker
+
+11)nano docker-compose.yml
+
+12)version: '3.8'
+
+services:
+  db:
+    image: mysql:5.7
+    container_name: wordpress_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: wp_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress_app
+    depends_on:
+      - db
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_password
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wordpress_data:/var/www/html
+
+volumes:
+  db_data:
+  wordpress_data:
+
+13) docker-compose up -d
+
+14) docker ps
+
+15) sudo firewall-cmd --add-port=8080/tcp --permanente
+
+16)sudo firewall-cmd --reload
